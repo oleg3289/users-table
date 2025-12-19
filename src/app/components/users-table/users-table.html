@@ -1,0 +1,127 @@
+<div [formGroup]="filtersForm" class="filters-container">
+  <app-filter
+    [title]="'Name search'"
+    formControlName="name"/>
+  <app-filter
+    [title]="'Email search'"
+    formControlName="email"/>
+  <app-multiselect-filter
+    [label]="'Position'"
+    [options]="positionOptions()"
+    formControlName="positions"/>
+  <app-multiselect-filter
+    [label]="'Level'"
+    [options]="levelOptions()"
+    formControlName="levels"/>
+  <app-multiselect-filter
+    [label]="'Technology'"
+    [options]="technologyOptions()"
+    formControlName="technologies"/>
+  <app-multiselect-filter
+    [label]="'Employment Type'"
+    [options]="employmentTypeOptions()"
+    formControlName="employmentTypes"/>
+
+  <button
+    (click)="clearAllFilters()"
+    class="clear-filters-button">
+    Clear All
+  </button>
+</div>
+
+<div class="pagination-mode-toggle">
+  <label class="mode-label">Pagination Mode:</label>
+  <button
+    (click)="onModeToggle(PaginationMode.CLASSIC)"
+    [class.active]="paginationMode() === PaginationMode.CLASSIC"
+    class="mode-button">
+    Classic Pagination
+  </button>
+  <button
+    (click)="onModeToggle(PaginationMode.INFINITE)"
+    [class.active]="paginationMode() === PaginationMode.INFINITE"
+    class="mode-button">
+    Infinite Scroll
+  </button>
+</div>
+
+<div #tableContainer [class.classic-mode]="paginationMode() === PaginationMode.CLASSIC"
+     [class.infinite-mode]="paginationMode() === PaginationMode.INFINITE"
+     class="table-container">
+  @if (isLoading()) {
+    <div class="loader-container">
+      <div class="spinner"></div>
+      <p>Loading data...</p>
+    </div>
+  } @else if (filteredUsers().length === 0) {
+    <div class="no-data-placeholder">
+      <p>No users found matching the current filters.</p>
+    </div>
+  } @else {
+    <table (matSortChange)="onSortChange($event)" [dataSource]="filteredUsers()" class="mat-elevation-z8" mat-table
+           matSort>
+      <ng-container matColumnDef="fullName">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header> Full Name</th>
+        <td *matCellDef="let element" mat-cell> {{ element.fullName }}</td>
+      </ng-container>
+
+    <ng-container matColumnDef="email">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header> Email</th>
+      <td *matCellDef="let element" mat-cell> {{ element.email }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="position">
+      <th *matHeaderCellDef mat-header-cell> Position</th>
+      <td *matCellDef="let element" mat-cell> {{ element.position }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="level">
+      <th *matHeaderCellDef mat-header-cell> Level</th>
+      <td *matCellDef="let element" mat-cell> {{ element.level }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="primaryTechnology">
+      <th *matHeaderCellDef mat-header-cell> Primary Tech</th>
+      <td *matCellDef="let element" mat-cell> {{ element.primaryTechnology }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="secondaryTechnology">
+      <th *matHeaderCellDef mat-header-cell> Secondary Tech</th>
+      <td *matCellDef="let element" mat-cell> {{ element.secondaryTechnology }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="employmentType">
+      <th *matHeaderCellDef mat-header-cell> Employment type</th>
+      <td *matCellDef="let element" mat-cell> {{ element.employmentType }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="age">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header> Age</th>
+      <td *matCellDef="let element" mat-cell> {{ element.age }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="monthlySalaryEur">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header> Monthly salary</th>
+      <td *matCellDef="let element" mat-cell> {{ element.monthlySalaryEur }}</td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+    </table>
+
+    @if (paginationMode() === PaginationMode.INFINITE) {
+      <div #sentinel class="sentinel"></div>
+    }
+  }
+</div>
+
+@if (paginationMode() === PaginationMode.CLASSIC) {
+  <mat-paginator
+    (page)="onPageChange()"
+    [length]="allProcessedData.length"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    [pageSize]="20"
+    showFirstLastButtons>
+  </mat-paginator>
+}
+
